@@ -1,0 +1,6 @@
+-- 15. 고객 번호로 주문을 찾을 때 표를 다 읽지 않도록 인덱스를 만든다.
+
+QUERY PLAN
+`--SCAN orders
+QUERY PLAN
+`--SEARCH orders USING INDEX idx_orders_customer_id (customer_id=?)
