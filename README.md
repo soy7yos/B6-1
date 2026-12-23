@@ -14,6 +14,8 @@
 
 ![ERD](docs/erd.png)
 
+### 테이블 4개
+
 | 테이블 | 역할 | 행 수 |
 |---|---|---|
 | `customer` | 누가 주문했는가 (고객 명부) | 10 |
@@ -21,12 +23,26 @@
 | `orders` | 누가 언제 주문했는가 (영수증 한 장) | 20 |
 | `order_item` | 그 주문에 무엇을 몇 잔 담았는가 (영수증의 한 줄) | 33 |
 
-**1:N 관계 3개**
-- 고객 1 : 주문 N — 김주은 고객은 주문이 4건이다 (`orders.customer_id`)
-- 주문 1 : 주문 상세 N — 1번 주문에는 아메리카노와 딸기 프라페 두 줄이 있다 (`order_item.order_id`)
-- 메뉴 1 : 주문 상세 N — 아메리카노는 여러 주문에 들어 있다 (`order_item.menu_id`)
+### 1:N 관계 3개
 
-**왜 이렇게 만들었나**
+- 고객 1 : 주문 N — 한 고객이 여러 번 주문한다 (`orders.customer_id`)
+- 주문 1 : 주문 상세 N — 한 주문에 여러 메뉴를 담는다. 1번 주문에는 아메리카노와 딸기 프라페 두 줄이 있다 (`order_item.order_id`)
+- 메뉴 1 : 주문 상세 N — 한 메뉴가 여러 주문에 들어간다 (`order_item.menu_id`)
+
+### PK와 FK의 역할
+
+PK(기본 키)는 자기 테이블에서 행 하나를 구별하고, FK(외래 키)는 다른 테이블의 PK를 가리켜 두 행을 잇는다.
+
+| | PK | FK |
+|---|---|---|
+| 하는 일 | 이 행이 누구인지 정한다 | 이 행이 어느 행에 딸렸는지 알려 준다 |
+| 같은 값 | 겹칠 수 없다 | 겹쳐도 된다. 그래서 1:N이 된다 |
+| 막는 것 | 이미 있는 번호를 또 넣는 것 | 가리키는 테이블에 없는 번호를 넣는 것 |
+| 이 DB의 칸 | `customer.customer_id`, `menu.menu_id`, `orders.order_id`, `order_item.order_item_id` | `orders.customer_id`, `order_item.order_id`, `order_item.menu_id` |
+
+예를 들어 `customer`에서 4번은 김주은 한 명뿐이다(PK). `orders`에는 `customer_id`가 4인 주문이 네 건(1·5·11·20번) 있고, 모두 김주은의 주문이다(FK).
+
+### 왜 이렇게 만들었나
 
 | 선택 | 이유 |
 |---|---|
@@ -38,7 +54,7 @@
 | 날짜는 `DATE`에 `YYYY-MM-DD` | 칸의 뜻이 드러나고, 이 모양은 글자로 정렬해도 날짜순이 된다 |
 | 주문이 있는 고객은 지울 수 없다 | 외래 키의 기본 동작이다. 지난 기록이 말없이 사라지지 않는다 |
 
-**엑셀과 무엇이 다른가**
+### 엑셀과 무엇이 다른가
 
 | | 엑셀 | 이 DB |
 |---|---|---|
@@ -49,7 +65,7 @@
 
 ## 실행 방법
 
-DB는 SQLite, 도구는 `sqlite3` 터미널 도구를 쓴다. Mac에는 이미 들어 있고, Windows는 `winget install SQLite.SQLite`로 설치한다. 명령은 Mac 터미널과 Windows PowerShell에서 같다.
+DB는 SQLite이고, 터미널 도구 `sqlite3`로 실행한다. 이 도구는 Mac에 이미 들어 있고, Windows에서는 `winget install SQLite.SQLite`로 설치한다. 명령은 Mac 터미널과 Windows PowerShell에서 같다.
 
 ```bash
 git clone https://github.com/soy7yos/B6-1.git
@@ -62,7 +78,7 @@ sqlite3 -header -column cafe.db ".read sql/bonus.sql"
 
 - 쿼리 13·14번은 데이터를 바꾸고 15번은 인덱스를 만든다. 처음부터 다시 하려면 `rm cafe.db`로 지우고 `schema.sql`부터 실행한다.
 - `bonus.sql`에서 나오는 `FOREIGN KEY constraint failed` 한 줄은 일부러 낸 에러다.
-- SQLite는 접속할 때마다 외래 키 검사가 꺼진 채로 시작한다. 직접 접속해 시험할 때는 `PRAGMA foreign_keys = ON;`을 먼저 실행한다.
+- 직접 접속해 시험할 때는 `PRAGMA foreign_keys = ON;`을 먼저 실행한다. 이유는 [어려웠던 점과 해결](#어려웠던-점과-해결)에 적었다.
 
 ## 쿼리 15개
 
@@ -75,7 +91,7 @@ sqlite3 -header -column cafe.db ".read sql/bonus.sql"
 | 수정·삭제 (`UPDATE` 1, `DELETE` 1) | 2 | 2 | 13~14 |
 | 인덱스 | 1 | 1 | 15 |
 
-쿼리 15개의 실행 결과는 모두 텍스트로 남겼다(요구사항이 스크린샷과 결과 텍스트 중 하나를 허용한다). 아래 표의 링크를 누르면 바로 보인다.
+실행 결과는 쿼리마다 텍스트 파일로 남겼다(요구사항은 스크린샷과 결과 텍스트를 모두 허용한다).
 
 | 번호 | 무엇을 확인하나 | 결과 |
 |---|---|---|
@@ -95,9 +111,13 @@ sqlite3 -header -column cafe.db ".read sql/bonus.sql"
 | 14 | 20번 주문에서 딸기 프라페 한 줄 삭제 | [q14](results/q14_delete_order_item.txt) |
 | 15 | 고객 번호 인덱스 생성 | [q15](results/q15_create_index.txt) |
 
-**INNER JOIN과 LEFT JOIN** — 5번과 7번은 같은 칸을 뽑는다. 5번은 20줄이고, 7번은 주문이 없는 이혜인이 빈칸으로 남아 21줄이다.
+## 쿼리 풀이
 
-5번 `INNER JOIN` 결과의 마지막 4줄
+### INNER JOIN과 LEFT JOIN (5번, 7번)
+
+5번과 7번은 같은 칸을 뽑는다. `INNER JOIN`은 짝이 있는 행만 남겨 20줄이고, `LEFT JOIN`은 왼쪽 테이블(고객)을 모두 남겨 주문이 없는 이혜인까지 21줄이다.
+
+5번(`INNER JOIN`)의 마지막 4줄
 
 ```text
  name   order_id  ordered_at
@@ -108,7 +128,7 @@ sqlite3 -header -column cafe.db ".read sql/bonus.sql"
 박하니        15  2026-12-16
 ```
 
-7번 `LEFT JOIN` 결과의 마지막 4줄
+7번(`LEFT JOIN`)의 마지막 4줄
 
 ```text
  name   order_id  ordered_at
@@ -119,7 +139,57 @@ sqlite3 -header -column cafe.db ".read sql/bonus.sql"
 이혜인
 ```
 
-**인덱스** — `orders.customer_id`에 걸었다. 고객별 주문 조회와 조인이 이 칸으로 행을 찾는데, SQLite는 외래 키 칸에 인덱스를 자동으로 만들지 않는다. 실행 계획이 `SCAN orders`(전부 읽기)에서 `SEARCH orders USING INDEX`(필요한 행만 찾기)로 바뀌었다.
+### GROUP BY와 집계 함수 (9~11번)
+
+`GROUP BY`는 값이 같은 행끼리 묶고, 집계 함수는 묶음마다 값 하나를 계산한다. 그래서 결과는 묶음 수만큼 나온다. 10번은 주문 상세 33줄을 분류로 묶어 3줄로 줄인다.
+
+```text
+category  cups  sales
+--------  ----  ------
+커피        23  105500
+프라페      11   69300
+차           7   28000
+```
+
+- `SUM`은 더한다. 프라페 묶음은 10줄이고, 수량을 더하면 11잔이다.
+- `COUNT`는 행을 센다. 9번에서 김주은의 주문 네 줄이 4가 된다.
+- `AVG`는 평균을 낸다. 11번에서 프라페 네 메뉴의 가격 6,200·5,900·6,300·6,500원이 6,225원이 된다.
+
+### 가장 복잡했던 쿼리 (6번)
+
+"김주은 고객이 언제 무엇을 몇 잔 샀나"에 답하려면 테이블 4개를 모두 이어야 한다. 이름은 `customer`, 날짜는 `orders`, 수량은 `order_item`, 메뉴 이름은 `menu`에 있기 때문이다.
+
+```sql
+SELECT o.ordered_at, m.name AS menu, i.quantity, i.quantity * i.unit_price AS amount
+FROM customer AS c
+INNER JOIN orders     AS o ON o.customer_id = c.customer_id
+INNER JOIN order_item AS i ON i.order_id = o.order_id
+INNER JOIN menu       AS m ON m.menu_id = i.menu_id
+WHERE c.name = '김주은'
+ORDER BY o.ordered_at, i.order_item_id;
+```
+
+1. `customer`에서 시작한다. 이름이 김주은인 고객은 1줄이다.
+2. `orders`를 고객 번호로 잇는다. 주문이 4건이라 4줄이 된다.
+3. `order_item`을 주문 번호로 잇는다. 주문마다 담은 메뉴만큼 늘어 7줄이 된다.
+4. `menu`를 메뉴 번호로 잇는다. 번호에 이름이 붙을 뿐이라 그대로 7줄이다.
+5. 수량 × 주문 당시 가격으로 금액을 구하고 날짜순으로 정렬한다.
+
+위 순서는 이해하기 쉽게 나눈 것이고, 실제로 어떤 테이블부터 읽을지는 DB가 정한다.
+
+### 인덱스 (15번)
+
+`orders.customer_id`에 걸었다. 고객별 주문 조회와 조인이 이 칸으로 행을 찾는데, SQLite는 외래 키 칸에 인덱스를 자동으로 만들지 않는다. 실행 계획이 `SCAN orders`(전부 읽기)에서 `SEARCH orders USING INDEX`(필요한 행만 찾기)로 바뀌었다.
+
+## 어려웠던 점과 해결
+
+**문제** — 스키마에 외래 키를 적었는데도 없는 고객 99번의 주문이 에러 없이 저장됐다.
+
+**원인** — SQLite는 외래 키 검사가 기본으로 꺼져 있고, 접속할 때마다 다시 켜야 한다.
+
+**확인** — `PRAGMA foreign_keys = ON;`을 실행하기 전과 후에 같은 `INSERT`를 넣어 비교했다. 켠 뒤에는 `FOREIGN KEY constraint failed`로 막혔다.
+
+**해결** — 모든 SQL 파일 맨 위에 `PRAGMA foreign_keys = ON;`을 넣었다.
 
 ## 검증
 
