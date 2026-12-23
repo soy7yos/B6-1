@@ -1,6 +1,6 @@
 -- 핵심 쿼리 15개 (SQLite)
 -- 실행: sqlite3 -header -column cafe.db ".read sql/queries.sql"  (schema.sql, seed.sql 다음에)
--- 13~15번은 데이터를 바꾼다. 다시 돌리려면 cafe.db를 지우고 schema.sql부터 실행한다.
+-- 13·14번은 데이터를 바꾸고 15번은 인덱스를 만든다. 다시 돌리려면 cafe.db를 지우고 schema.sql부터 실행한다.
 
 -- SQLite 전용: 외래 키 검사 켜기
 PRAGMA foreign_keys = ON;

@@ -51,7 +51,7 @@ sqlite3 -header -column cafe.db ".read sql/queries.sql"
 sqlite3 -header -column cafe.db ".read sql/bonus.sql"
 ```
 
-- 쿼리 13~15번은 데이터를 바꾼다. 처음부터 다시 하려면 `rm cafe.db`로 지우고 `schema.sql`부터 실행한다.
+- 쿼리 13·14번은 데이터를 바꾸고 15번은 인덱스를 만든다. 처음부터 다시 하려면 `rm cafe.db`로 지우고 `schema.sql`부터 실행한다.
 - `bonus.sql`에서 나오는 `FOREIGN KEY constraint failed` 한 줄은 일부러 낸 에러다.
 - SQLite는 접속할 때마다 외래 키 검사가 꺼진 채로 시작한다. 직접 접속해 시험할 때는 `PRAGMA foreign_keys = ON;`을 먼저 실행한다.
 
